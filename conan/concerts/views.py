@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from django.contrib.auth.decorators import (
-    login_not_required,  # ty: ignore[import-not-found]
+    login_not_required,
     login_required,
 )
 from django.db import connection, models, transaction
@@ -377,10 +377,10 @@ def repet_update(request: HttpRequest, pk: int, idx: int) -> HttpResponse:
         repets = list(concert.state.get("repets", []))
         if 0 <= idx < len(repets):
             repet = dict(repets[idx])
-            if "date" in request.POST:
-                repet["date"] = request.POST["date"].strip() or None
-            if "lieu" in request.POST:
-                repet["lieu"] = request.POST["lieu"].strip()
+            if (date := request.POST.get("date")) is not None:
+                repet["date"] = date.strip() or None
+            if (lieu := request.POST.get("lieu")) is not None:
+                repet["lieu"] = lieu.strip()
             repets[idx] = repet
         concert.state["repets"] = repets
         concert.save(update_fields=["state", "updated_at"])
